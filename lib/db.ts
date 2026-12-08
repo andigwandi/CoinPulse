@@ -2,7 +2,8 @@ import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 
-export const DATA_DIR = path.join(process.cwd(), ".data");
+// Overridable so tests can point at an isolated temp directory instead of the real .data/monitor.db.
+export const DATA_DIR = process.env.MONITOR_DATA_DIR || path.join(process.cwd(), ".data");
 
 const g = globalThis as unknown as { __db?: DatabaseSync };
 

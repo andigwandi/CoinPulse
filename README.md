@@ -1,5 +1,7 @@
 # CoinPulse — ZebPay + AI Market Intelligence
 
+![CI](https://github.com/andigwandi/CoinPulse/actions/workflows/ci.yml/badge.svg)
+
 Personal dashboard (Next.js App Router, TypeScript, Tailwind, Recharts, TanStack Query, CCXT, OpenAI) for a ZebPay spot account:
 
 - **Portfolio** – INR + crypto balances, value in INR/USDT, average buy (running-cost basis from your trade history), unrealised and 24h P&L, privacy blur toggle.
@@ -65,6 +67,20 @@ Public market data (tickers, order books, trades, candles) needs no key. If you 
 
 Set `ADMIN_EMAILS` (comma-separated) to grant one or more Clerk accounts access to `/admin` — a usage dashboard showing total users, how many have ZebPay/OpenAI connected, request volume (24h/7d/30d) and error rate, a daily request chart, top API routes, and a per-user table (joined date, last active, credentials configured, 30-day request count). It never exposes anyone's actual keys or portfolio data — only counts and timestamps from `request_log` and Clerk's user directory. Non-admins get a 404 on `/admin` and a 403 from `/api/admin/*`.
 
+## Testing & CI
+
+Unit/integration tests (Vitest) cover the pure computation logic (`lib/indicators.ts`, `lib/flow.ts`), the encrypted per-user settings store (`lib/config.ts`), the SQLite schema/migration (`lib/db.ts`), request logging, the `/admin` authorization + stats aggregation (`lib/admin.ts`, Clerk mocked), and the shared API route wrapper (`lib/http.ts`, Clerk mocked). Each test file runs against an isolated temp SQLite DB (never `.data/monitor.db`).
+
+```bash
+npm test             # run the full suite once
+npm run test:watch   # watch mode
+npm run test:coverage
+npm run typecheck    # tsc --noEmit
+npm run lint
+```
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, typecheck, tests, and a production build on every push/PR to `main`.
+
 ## Security notes
 
 - The server binds to `localhost` only (loopback, IPv6 `::1`). Don't expose it publicly without reviewing who can sign up: **Clerk** gates every page and API route, but by default anyone can create an account — restrict sign-ups (allowlist/invite-only) in the Clerk dashboard if you share this beyond yourself.
@@ -83,6 +99,7 @@ lib/ai.ts            OpenAI structured outputs, chat, demo heuristic (per-user k
 lib/mock.ts          deterministic demo market
 lib/config.ts,db.ts  per-user encrypted settings + SQLite snapshots/insights/request log
 lib/admin.ts         admin allowlist + app-wide usage stats for /admin
+tests/               Vitest unit/integration tests for lib/*
 ```
 
 ## Disclaimer
