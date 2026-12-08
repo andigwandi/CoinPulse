@@ -79,7 +79,12 @@ npm run typecheck    # tsc --noEmit
 npm run lint
 ```
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, typecheck, tests (with coverage), and a production build on every push/PR to `main`, then uploads coverage and runs a [SonarCloud](https://sonarcloud.io) static analysis + code-coverage scan ([`sonar-project.properties`](sonar-project.properties)). Requires a `SONAR_TOKEN` repo secret (Settings → Secrets and variables → Actions) generated from your SonarCloud project; the analysis step is skipped automatically on forked PRs, which don't have access to the secret.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, typecheck, tests (with coverage), and a production build on every push/PR to `main`. Two jobs then run in parallel once that succeeds:
+
+- **SonarCloud analysis** — static analysis + code-coverage scan ([`sonar-project.properties`](sonar-project.properties)). Requires a `SONAR_TOKEN` repo secret generated from your SonarCloud project; skipped automatically on forked PRs, which don't have access to the secret.
+- **Vercel deploy** — builds and deploys to production using the Vercel CLI, only on direct pushes to `main` (never for PRs). Requires `VERCEL_TOKEN`, `VERCEL_ORG_ID`, and `VERCEL_PROJECT_ID` repo secrets (from `vercel link` / your Vercel account), plus the app's runtime env vars (Clerk keys, `SETTINGS_ENCRYPTION_KEY`, `ADMIN_EMAILS`, etc.) configured directly in the Vercel project's Production environment.
+
+All of these go in Settings → Secrets and variables → Actions.
 
 ## Security notes
 
