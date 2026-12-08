@@ -79,7 +79,7 @@ npm run typecheck    # tsc --noEmit
 npm run lint
 ```
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, typecheck, tests, and a production build on every push/PR to `main`.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, typecheck, tests (with coverage), and a production build on every push/PR to `main`, then uploads coverage and runs a [SonarCloud](https://sonarcloud.io) static analysis + code-coverage scan ([`sonar-project.properties`](sonar-project.properties)). Requires a `SONAR_TOKEN` repo secret (Settings → Secrets and variables → Actions) generated from your SonarCloud project; the analysis step is skipped automatically on forked PRs, which don't have access to the secret.
 
 ## Security notes
 
